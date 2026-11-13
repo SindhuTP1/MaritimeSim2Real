@@ -1,0 +1,53 @@
+# Sim-to-real maritime vessel classification - default CPU-friendly experiment.
+experiment: demo_sim2realproxy
+output_dir: runs
+seed: 0
+device: auto            # auto | cpu | cuda | mps
+resume: true            # reuse stage checkpoints in runs/<experiment>/checkpoints
+batch_size: 32
+eval_source: true
+
+data:
+  classes: [cargo, carrier, cruise, military, tanker]
+  img_size: 64
+  cache: true
+  source_train: data/synthetic/sim/train        # labelled synthetic renders
+  source_test:  data/synthetic/sim/test
+  target_train: data/synthetic/real_proxy/train # UNLABELLED pool (labels only read by the oracle annotator)
+  target_test:  data/synthetic/real_proxy/test  # held-out labelled real test set
+  max_per_class: null
+
+model:
+  backbone: small_resnet   # small_resnet | resnet18 | resnet34 | resnet50 (torchvision)
+  pretrained: false        # ImageNet weights for torchvision backbones
+  bottleneck_dim: 256
+  dropout: 0.2
+
+stages:
+  source:       {steps: 1200, lr: 1.0e-3}
+  appearance:   {steps: 1200, lr: 1.0e-3, dr_strength: 1.0, fda_beta: 0.06}
+  align:        {steps: 600,  lr: 5.0e-4, dr_strength: 1.0, fda_beta: 0.06, dann_w: 0.3, cdan: true, coral_w: 1.0}
+  self_train:   {steps: 1200, lr: 5.0e-4, dr_strength: 0.7, fda_beta: 0.06, dann_w: 0.1, cdan: true,
+                 self_train_w: 1.0, threshold: 0.85, ema_decay: 0.99, dist_align: true}
+  active:       {steps: 400,  lr: 3.0e-4, dr_strength: 0.7, fda_beta: 0.06, dann_w: 0.1, cdan: true,
+                 self_train_w: 1.0, threshold: 0.85, ema_decay: 0.99, lab_w: 1.0}
+  fewshot:      {steps: 600,  lr: 1.0e-3}
+  finetune:     {steps: 400,  lr: 3.0e-4}
+  oracle:       {steps: 1200, lr: 1.0e-3}
+
+experiments:
+  align: true
+  self_train: true
+
+active:
+  enabled: true
+  strategy: hybrid         # hybrid | entropy | margin | kcenter | random
+  compare_random: true     # also run the random-query baseline
+  rounds: 3
+  budget_per_round: 10     # manually labelled real images per round
+  annotation: oracle       # oracle (simulated human) | csv (real human in the loop)
+
+baselines:
+  target_fewshot: true     # train on the same N real labels only
+  source_finetune: true    # fine-tune source-only model on N random real labels
+  target_oracle: true      # all real labels (upper bound)

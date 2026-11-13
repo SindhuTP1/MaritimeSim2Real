@@ -1,0 +1,26 @@
+# Smoke test: tiny dataset and a few steps per stage (~1-2 min on CPU).
+experiment: quick
+output_dir: runs
+seed: 0
+device: auto
+resume: false
+batch_size: 16
+data:
+  classes: [cargo, carrier, cruise, military, tanker]
+  img_size: 48
+  source_train: data/quick/sim/train
+  source_test:  data/quick/sim/test
+  target_train: data/quick/real_proxy/train
+  target_test:  data/quick/real_proxy/test
+model: {backbone: small_resnet, pretrained: false, bottleneck_dim: 64}
+stages:
+  source:     {steps: 30}
+  appearance: {steps: 30, dr_strength: 1.0, fda_beta: 0.06}
+  align:      {steps: 20, dann_w: 0.3, cdan: true, coral_w: 1.0}
+  self_train: {steps: 20, self_train_w: 1.0, threshold: 0.5, dann_w: 0.1}
+  active:     {steps: 10, self_train_w: 1.0, threshold: 0.5, lab_w: 1.0}
+  fewshot:    {steps: 10}
+  finetune:   {steps: 10}
+  oracle:     {steps: 10}
+active: {enabled: true, strategy: hybrid, compare_random: true, rounds: 2, budget_per_round: 5, annotation: oracle}
+baselines: {target_fewshot: true, source_finetune: true, target_oracle: true}

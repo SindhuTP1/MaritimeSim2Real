@@ -1,0 +1,38 @@
+# Template for REAL naval imagery as the target domain (GPU recommended).
+# Example real datasets with compatible classes:
+#   * "Game of Ships" (Analytics Vidhya / Kaggle): Cargo, Military, Carrier, Cruise, Tankers
+#   * MARVEL (vessel type classification), crops from the Singapore Maritime Dataset
+# Expected layout:
+#   data/real/pool/*.jpg               unlabelled real images (flat folder -> annotation: csv)
+#   data/real/test/<class>/*.jpg       small labelled test set for honest evaluation
+experiment: sim2real_gameofships
+output_dir: runs
+seed: 0
+device: auto
+batch_size: 64
+data:
+  classes: [cargo, carrier, cruise, military, tanker]
+  img_size: 128
+  source_train: data/synthetic/sim/train
+  source_test:  data/synthetic/sim/test
+  target_train: data/real/pool
+  target_test:  data/real/test
+model: {backbone: resnet50, pretrained: true, bottleneck_dim: 256}
+stages:
+  source:     {steps: 3000, lr: 3.0e-4, backbone_lr_mult: 0.1}
+  appearance: {steps: 3000, lr: 3.0e-4, backbone_lr_mult: 0.1, dr_strength: 1.0, fda_beta: 0.03}
+  align:      {steps: 2000, lr: 2.0e-4, backbone_lr_mult: 0.1, dr_strength: 1.0, fda_beta: 0.03, dann_w: 0.3, cdan: true, coral_w: 1.0}
+  self_train: {steps: 4000, lr: 2.0e-4, backbone_lr_mult: 0.1, dr_strength: 0.7, fda_beta: 0.03, dann_w: 0.1, cdan: true,
+               self_train_w: 1.0, threshold: 0.9, ema_decay: 0.999}
+  active:     {steps: 1500, lr: 1.0e-4, backbone_lr_mult: 0.1, dr_strength: 0.7, fda_beta: 0.03, dann_w: 0.1, cdan: true,
+               self_train_w: 1.0, threshold: 0.9, ema_decay: 0.999, lab_w: 1.0}
+  fewshot:    {steps: 1500, lr: 3.0e-4, backbone_lr_mult: 0.1}
+  finetune:   {steps: 1500, lr: 1.0e-4, backbone_lr_mult: 0.1}
+active:
+  enabled: true
+  strategy: hybrid
+  compare_random: false      # needs ground truth for every query
+  rounds: 4
+  budget_per_round: 25
+  annotation: csv            # writes runs/<exp>/annotations/queries_roundN.csv for a human
+baselines: {target_fewshot: false, source_finetune: false, target_oracle: false}  # need labelled pool
