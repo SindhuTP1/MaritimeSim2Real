@@ -72,3 +72,23 @@ def test_pseudo_label_mask():
     probs = torch.tensor([[0.95, 0.05], [0.6, 0.4]])
     loss, rate, pl, mask = A.pseudo_label_loss(torch.zeros(2, 2), probs, 0.9)
     assert rate == 0.5 and pl.tolist() == [0, 0]
+
+
+def test_render_both_taxonomies():
+    from sim2real.data.synthetic import TAXONOMIES
+    rng = np.random.default_rng(1)
+    for tax in TAXONOMIES:
+        for c in CLASSES:
+            assert render_scene(c, rng, 48, "sim", taxonomy=tax).size == (48, 48)
+
+
+def test_gradcam_shapes_and_range():
+    from sim2real.explain import GradCAM, center_mass_ratio
+    net = Sim2RealNet(5, "small_resnet", bottleneck_dim=16)
+    gc = GradCAM(net)
+    cam, probs = gc(torch.rand(3, 3, 32, 32))
+    gc.remove()
+    assert cam.shape == (3, 32, 32) and probs.shape == (3, 5)
+    assert cam.min() >= 0 and cam.max() <= 1 + 1e-6
+    r = center_mass_ratio(torch.ones(2, 10, 10))
+    assert torch.allclose(r, torch.full((2,), 0.36), atol=1e-6)

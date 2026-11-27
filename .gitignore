@@ -1,6 +1,12 @@
 __pycache__/
 *.pyc
-data/
-runs/
-predictions.csv
 .pytest_cache/
+.venv/
+# generated data and training outputs (top level only; sim2real/data/ is code)
+/data/
+/runs/
+/*.csv
+/*.log
+paper/node_modules/
+paper/*.pdf
+paper/~$*

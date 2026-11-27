@@ -1,0 +1,52 @@
+# ABLATION: original synthetic taxonomy (synthetic 'carrier' = aircraft carrier), which does NOT match
+# Game of Ships semantics (carrier = vehicle carrier; aircraft carriers are labelled military).
+# Prepare data first:  python scripts/prepare_gameofships.py --root <kaggle folder>
+experiment: real_gameofships
+output_dir: runs
+seed: 0
+device: auto
+resume: true
+batch_size: 32
+
+data:
+  classes: [cargo, carrier, cruise, military, tanker]
+  img_size: 112
+  cache: true
+  source_train: data/synthetic/sim/train
+  source_test:  data/synthetic/sim/test
+  target_train: data/real/pool      # labels hidden from training; used only by oracle annotator + baselines
+  target_test:  data/real/test
+
+model:
+  backbone: resnet18                # ImageNet-pretrained: needed for real photos
+  pretrained: true
+  bottleneck_dim: 256
+  dropout: 0.3
+
+stages:
+  source:     {steps: 1500, lr: 3.0e-4, backbone_lr_mult: 0.1}
+  appearance: {steps: 2000, lr: 3.0e-4, backbone_lr_mult: 0.1, dr_strength: 1.0, fda_beta: 0.03}
+  align:      {steps: 1500, lr: 2.0e-4, backbone_lr_mult: 0.1, dr_strength: 1.0, fda_beta: 0.03,
+               dann_w: 0.3, cdan: true, coral_w: 1.0}
+  self_train: {steps: 2500, lr: 2.0e-4, backbone_lr_mult: 0.1, dr_strength: 0.7, fda_beta: 0.03,
+               dann_w: 0.1, cdan: true, self_train_w: 1.0, threshold: 0.9, ema_decay: 0.995}
+  active:     {steps: 800,  lr: 1.0e-4, backbone_lr_mult: 0.1, dr_strength: 0.7, fda_beta: 0.03,
+               dann_w: 0.1, cdan: true, self_train_w: 1.0, threshold: 0.9, ema_decay: 0.995, lab_w: 1.0}
+  fewshot:    {steps: 800,  lr: 3.0e-4, backbone_lr_mult: 0.1}
+  finetune:   {steps: 800,  lr: 1.0e-4, backbone_lr_mult: 0.1}
+  oracle:     {steps: 3000, lr: 3.0e-4, backbone_lr_mult: 0.1}
+
+experiments: {align: true, self_train: true}
+
+active:
+  enabled: true
+  strategy: hybrid
+  compare_random: true
+  rounds: 4
+  budget_per_round: 25     # 25, 50, 75, 100 real labels
+  annotation: oracle       # simulated annotator using the dataset's labels
+
+baselines:
+  target_fewshot: true
+  source_finetune: true
+  target_oracle: true

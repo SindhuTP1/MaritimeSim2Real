@@ -11,6 +11,35 @@ The project is a complete, runnable deep-learning pipeline (PyTorch):
 3. **active learning** that spends a small annotation budget on the most informative real images;
 4. a benchmark harness with ablations, label-efficiency baselines, calibration and t-SNE diagnostics.
 
+## How to run (simple steps)
+
+```bash
+# 1. install
+python -m venv .venv
+.venv\Scripts\activate                     # Windows  (Linux/Mac: source .venv/bin/activate)
+pip install -r requirements.txt            # for an NVIDIA GPU, first install the CUDA build of torch from pytorch.org
+
+# 2. check everything works (~5 s)
+pytest -q tests
+
+# 3. small demo, no download needed (~2 min)
+python scripts/generate_data.py --preset quick
+python scripts/run_pipeline.py --config configs/quick.yaml
+
+# 4. main experiment on real ship photos (GPU, ~30 min)
+#    download Kaggle "Game of Deep Learning: Ship datasets" and unzip it to D:/datasets/gameofships
+python scripts/prepare_gameofships.py --root D:/datasets/gameofships/train --out data/real
+python scripts/generate_data.py --out data/synthetic_gos --no-real-proxy --taxonomy gos
+python scripts/run_pipeline.py --config configs/real_gameofships.yaml
+
+# 5. predict the class of your own ship photos
+python scripts/predict.py --config configs/real_gameofships.yaml \
+    --checkpoint runs/real_gos/checkpoints/active_hybrid_r4.pt --images D:/my_ship_photos
+```
+
+Results appear in `runs/<experiment>/summary.md` and `results.png`. If a run stops, run the same command again
+and it continues from the last finished stage.
+
 ---
 
 ## Method
@@ -101,6 +130,31 @@ python scripts/predict.py --config configs/default.yaml \
 ```
 
 ---
+
+## Real-photo experiments (Game of Ships), multi-seed statistics and explainability
+
+```bash
+# 1. real target data (Kaggle "Game of Deep Learning: Ship datasets", folder with train.csv + images/)
+python scripts/prepare_gameofships.py --root D:/datasets/gameofships/train --out data/real
+# 2. synthetic source whose class semantics match the real labels
+#    (Game of Ships: carrier = vehicle carrier; aircraft carriers are labelled military)
+python scripts/generate_data.py --out data/synthetic_gos --no-real-proxy --taxonomy gos
+# 3. three seeds + aggregation (mean ± std, paired comparisons, plots)
+python scripts/run_seeds.py --config configs/real_gameofships.yaml --seeds 0 1 2
+python scripts/aggregate_seeds.py --runs runs/real_gos_s0 runs/real_gos_s1 runs/real_gos_s2 --out runs/real_gos_multiseed
+# 4. Grad-CAM heatmaps across stages
+python scripts/gradcam.py --config configs/real_gameofships.yaml --run runs/real_gos_s0
+```
+
+`configs/real_gameofships_v1.yaml` reproduces the original, *misaligned* taxonomy (synthetic "carrier" drawn
+as an aircraft carrier) as an ablation. Grad-CAM inspection exposed this mismatch.
+
+| New component | File |
+|---|---|
+| Taxonomy-aligned renderer (`--taxonomy gos / v1`) | `sim2real/data/synthetic.py` |
+| Grad-CAM + central-energy statistic | `sim2real/explain.py`, `scripts/gradcam.py` |
+| Multi-seed runner and aggregation (t-test, error bars) | `scripts/run_seeds.py`, `scripts/aggregate_seeds.py` |
+| Paper figures | `scripts/paper_figures.py` |
 
 ## Using real naval imagery
 
