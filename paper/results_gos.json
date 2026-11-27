@@ -1,0 +1,331 @@
+{
+  "runs": [
+    "runs/real_gos_s0",
+    "runs/real_gos_s1",
+    "runs/real_gos_s2"
+  ],
+  "rows": [
+    {
+      "method": "source_only",
+      "labels": 0,
+      "acc_mean": 42.18383431434631,
+      "acc_std": 1.483073655732535,
+      "f1_mean": 38.56438187463937,
+      "f1_std": 1.9695725821157049,
+      "ece_mean": 0.07996365641345722,
+      "ece_std": 0.0229925547736227,
+      "per_seed": [
+        42.0,
+        43.8,
+        40.8
+      ],
+      "note": "synthetic only"
+    },
+    {
+      "method": "source_only+adabn",
+      "labels": 0,
+      "acc_mean": 51.86607042948405,
+      "acc_std": 0.7999551418430649,
+      "f1_mean": 52.899170376097516,
+      "f1_std": 0.92028597258799,
+      "ece_mean": 0.07629674024781836,
+      "ece_std": 0.008432501200495941,
+      "per_seed": [
+        51.5,
+        52.8,
+        51.3
+      ],
+      "note": "+ target BN statistics"
+    },
+    {
+      "method": "dr_fda+adabn",
+      "labels": 0,
+      "acc_mean": 53.166985511779785,
+      "acc_std": 0.4830355812799706,
+      "f1_mean": 53.76646563147546,
+      "f1_std": 0.3853172979447377,
+      "ece_mean": 0.12219894084994239,
+      "ece_std": 0.008231293064766996,
+      "per_seed": [
+        53.6,
+        52.7,
+        53.2
+      ],
+      "note": "domain randomisation + Fourier DA"
+    },
+    {
+      "method": "dr_fda_align+adabn",
+      "labels": 0,
+      "acc_mean": 60.35402019818624,
+      "acc_std": 1.8513566050922226,
+      "f1_mean": 61.603673193010536,
+      "f1_std": 1.7995198128416312,
+      "ece_mean": 0.20990331148603322,
+      "ece_std": 0.013220016159078992,
+      "per_seed": [
+        61.3,
+        58.2,
+        61.5
+      ],
+      "note": "+ adversarial/CORAL alignment"
+    },
+    {
+      "method": "uda_full",
+      "labels": 0,
+      "acc_mean": 67.73298978805542,
+      "acc_std": 0.352372302142197,
+      "f1_mean": 69.06942192249487,
+      "f1_std": 0.42032247929638744,
+      "ece_mean": 0.20481287636410225,
+      "ece_std": 0.006355826661364851,
+      "per_seed": [
+        68.1,
+        67.6,
+        67.5
+      ],
+      "note": "+ mean-teacher self-training (0 real labels)"
+    },
+    {
+      "method": "active_hybrid_25lbl",
+      "labels": 25,
+      "acc_mean": 71.03859980901082,
+      "acc_std": 0.8872936254652569,
+      "f1_mean": 72.97980524692699,
+      "f1_std": 0.5008184626223813,
+      "ece_mean": 0.18681254010019702,
+      "ece_std": 0.011676142373795917,
+      "per_seed": [
+        71.3,
+        71.8,
+        70.1
+      ],
+      "note": "hybrid queries, round 1"
+    },
+    {
+      "method": "active_hybrid_50lbl",
+      "labels": 50,
+      "acc_mean": 73.043292760849,
+      "acc_std": 0.6566358786943299,
+      "f1_mean": 75.14940292272439,
+      "f1_std": 0.46318764891277503,
+      "ece_mean": 0.17249863352180486,
+      "ece_std": 0.00647705793530143,
+      "per_seed": [
+        72.9,
+        73.8,
+        72.5
+      ],
+      "note": "hybrid queries, round 2"
+    },
+    {
+      "method": "active_hybrid_75lbl",
+      "labels": 75,
+      "acc_mean": 74.77074066797893,
+      "acc_std": 1.2009291702022946,
+      "f1_mean": 77.05971651076656,
+      "f1_std": 0.6612752755031828,
+      "ece_mean": 0.15845789349057135,
+      "ece_std": 0.008349814643700944,
+      "per_seed": [
+        74.5,
+        76.1,
+        73.7
+      ],
+      "note": "hybrid queries, round 3"
+    },
+    {
+      "method": "active_hybrid_100lbl",
+      "labels": 100,
+      "acc_mean": 75.7944126923879,
+      "acc_std": 1.453804359444359,
+      "f1_mean": 78.21067001928776,
+      "f1_std": 1.016637232184267,
+      "ece_mean": 0.1519768862262664,
+      "ece_std": 0.014078954676987087,
+      "per_seed": [
+        75.6,
+        77.4,
+        74.5
+      ],
+      "note": "hybrid queries, round 4"
+    },
+    {
+      "method": "active_random_25lbl",
+      "labels": 25,
+      "acc_mean": 70.10023395220439,
+      "acc_std": 1.059692125336921,
+      "f1_mean": 71.94202368568297,
+      "f1_std": 1.3908070359479208,
+      "ece_mean": 0.20260159968547553,
+      "ece_std": 0.012021403058766754,
+      "per_seed": [
+        71.2,
+        69.1,
+        70.0
+      ],
+      "note": "random queries, round 1"
+    },
+    {
+      "method": "active_random_50lbl",
+      "labels": 50,
+      "acc_mean": 71.2731937567393,
+      "acc_std": 1.0763005311235736,
+      "f1_mean": 73.2145538012042,
+      "f1_std": 1.1912203530847147,
+      "ece_mean": 0.19407842653266352,
+      "ece_std": 0.01356385134276021,
+      "per_seed": [
+        72.5,
+        70.9,
+        70.4
+      ],
+      "note": "random queries, round 2"
+    },
+    {
+      "method": "active_random_75lbl",
+      "labels": 75,
+      "acc_mean": 72.04094926516215,
+      "acc_std": 2.309475004993446,
+      "f1_mean": 74.19699145973192,
+      "f1_std": 2.3116979032289846,
+      "ece_mean": 0.18337871484888135,
+      "ece_std": 0.02304624211476739,
+      "per_seed": [
+        74.7,
+        71.1,
+        70.3
+      ],
+      "note": "random queries, round 3"
+    },
+    {
+      "method": "active_random_100lbl",
+      "labels": 100,
+      "acc_mean": 73.64043394724528,
+      "acc_std": 2.114230926904246,
+      "f1_mean": 75.67626051857822,
+      "f1_std": 1.9916308863535241,
+      "ece_mean": 0.16834411785455541,
+      "ece_std": 0.02430032389280306,
+      "per_seed": [
+        75.7,
+        73.8,
+        71.5
+      ],
+      "note": "random queries, round 4"
+    },
+    {
+      "method": "target_fewshot_100lbl",
+      "labels": 100,
+      "acc_mean": 62.870548168818154,
+      "acc_std": 2.3159648668804707,
+      "f1_mean": 63.85533675928673,
+      "f1_std": 1.3766380608309077,
+      "ece_mean": 0.06724143548960881,
+      "ece_std": 0.00915968578258877,
+      "per_seed": [
+        62.2,
+        65.5,
+        61.0
+      ],
+      "note": "real labels only, no synthetic"
+    },
+    {
+      "method": "source_finetune_100lbl",
+      "labels": 100,
+      "acc_mean": 67.24248329798381,
+      "acc_std": 1.6096913979233858,
+      "f1_mean": 69.08887921165392,
+      "f1_std": 1.461738388966208,
+      "ece_mean": 0.03363173960157488,
+      "ece_std": 0.017405540922129908,
+      "per_seed": [
+        69.1,
+        66.4,
+        66.2
+      ],
+      "note": "fine-tune source model"
+    },
+    {
+      "method": "target_oracle",
+      "labels": 4689,
+      "acc_mean": 90.18980662027995,
+      "acc_std": 0.4113280446665997,
+      "f1_mean": 90.86346071611372,
+      "f1_std": 0.3255232511368677,
+      "ece_mean": 0.061131574378654796,
+      "ece_std": 0.004279182806426348,
+      "per_seed": [
+        90.7,
+        89.9,
+        90.0
+      ],
+      "note": "upper bound: all real labels"
+    }
+  ],
+  "comparisons": [
+    {
+      "better": "uda_full",
+      "baseline": "source_only",
+      "desc": "full UDA (0 labels) vs synthetic only",
+      "diff": 25.549155473709106,
+      "wins": 3,
+      "p": 0.0012025337262580992
+    },
+    {
+      "better": "uda_full",
+      "baseline": "target_fewshot_100lbl",
+      "desc": "full UDA (0 labels) vs real-only training with 100 labels",
+      "diff": 4.862441619237264,
+      "wins": 3,
+      "p": 0.07248084741353693
+    },
+    {
+      "better": "active_hybrid_100lbl",
+      "baseline": "target_fewshot_100lbl",
+      "desc": "ours (100 labels) vs real-only (100 labels)",
+      "diff": 12.923864523569742,
+      "wins": 3,
+      "p": 0.0015729234025961276
+    },
+    {
+      "better": "active_hybrid_100lbl",
+      "baseline": "source_finetune_100lbl",
+      "desc": "ours (100 labels) vs fine-tuning (100 labels)",
+      "diff": 8.551929394404093,
+      "wins": 3,
+      "p": 0.022384401368407587
+    },
+    {
+      "better": "active_hybrid_25lbl",
+      "baseline": "active_random_25lbl",
+      "desc": "hybrid vs random active learning (25 labels)",
+      "diff": 0.9383658568064371,
+      "wins": 3,
+      "p": 0.3954993917262319
+    },
+    {
+      "better": "active_hybrid_50lbl",
+      "baseline": "active_random_50lbl",
+      "desc": "hybrid vs random active learning (50 labels)",
+      "diff": 1.7700990041097004,
+      "wins": 3,
+      "p": 0.13724017088815368
+    },
+    {
+      "better": "active_hybrid_75lbl",
+      "baseline": "active_random_75lbl",
+      "desc": "hybrid vs random active learning (75 labels)",
+      "diff": 2.7297914028167725,
+      "wins": 2,
+      "p": 0.20960542457432882
+    },
+    {
+      "better": "active_hybrid_100lbl",
+      "baseline": "active_random_100lbl",
+      "desc": "hybrid vs random active learning (100 labels)",
+      "diff": 2.1539787451426187,
+      "wins": 2,
+      "p": 0.20269503148611154
+    }
+  ]
+}

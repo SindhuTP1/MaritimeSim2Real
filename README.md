@@ -146,6 +146,18 @@ python scripts/aggregate_seeds.py --runs runs/real_gos_s0 runs/real_gos_s1 runs/
 python scripts/gradcam.py --config configs/real_gameofships.yaml --run runs/real_gos_s0
 ```
 
+### Research paper (IEEE format, Word)
+
+`paper/MaritimeSim2Real_IEEE_paper.docx` is generated from the experiment results:
+
+```bash
+python scripts/aggregate_seeds.py --runs runs/real_gameofships runs/real_gameofships_s1 runs/real_gameofships_s2 --out runs/real_v1_multiseed
+copy runs\real_gos_multiseed\multiseed.json paper\results_gos.json
+copy runs\real_v1_multiseed\multiseed.json  paper\results_v1.json
+python scripts/paper_figures.py --out paper/figures
+cd paper && npm install && node build_paper.js
+```
+
 `configs/real_gameofships_v1.yaml` reproduces the original, *misaligned* taxonomy (synthetic "carrier" drawn
 as an aircraft carrier) as an ablation. Grad-CAM inspection exposed this mismatch.
 
