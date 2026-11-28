@@ -33,17 +33,20 @@ aircraft carrier while the real class means car carriers; fixing the drawings ad
 
 ## Dashboard
 
-`streamlit run dashboard.py` opens a local web page (http://localhost:8501) with five tabs:
+`streamlit run dashboard.py` (or double-click `run_dashboard.bat`) opens a local web page at http://localhost:8501:
 
-| Tab | What it shows |
+| Tab | What it does |
 |---|---|
 | Overview | Why the results are real-world, the 4 steps, synthetic vs real ships |
-| Results | Accuracy chart, all methods, accuracy per ship type |
+| Results | Accuracy chart, all methods, accuracy per ship type, and the results of your own training runs |
 | Real photo test | Real test photos with the model's answers, and a filterable table of all 1,563 predictions |
-| Try your own photo | Upload a ship photo: predicted type, confidence and a Grad-CAM heatmap |
+| Try your own photo | Upload a ship photo, pick any trained model: predicted type, confidence and a Grad-CAM heatmap |
 | Explainability | Grad-CAM across training stages and a t-SNE feature plot |
+| Data | Dataset status, set up the data from a Kaggle zip or the Kaggle API, synthetic vs real examples per class |
+| Train | Start and stop training from the browser, with a live progress bar and per-stage accuracy |
+| Label | Human-in-the-loop: label the real photos the model is least sure about, then continue training |
 
-The results tabs work straight after cloning. "Try your own photo" needs a trained model (step 4 below),
+The results tabs work straight after cloning. "Try your own photo" needs a trained model,
 because model files are too large for GitHub.
 
 ## How to run (simple steps)
@@ -61,17 +64,22 @@ pytest -q tests
 python scripts/generate_data.py --preset quick
 python scripts/run_pipeline.py --config configs/quick.yaml
 
-# 4. main experiment on real ship photos (GPU, ~30 min)
-#    download Kaggle "Game of Deep Learning: Ship datasets" and unzip it to D:/datasets/gameofships
-python scripts/prepare_gameofships.py --root D:/datasets/gameofships/train --out data/real
-python scripts/generate_data.py --out data/synthetic_gos --no-real-proxy --taxonomy gos
-python scripts/run_pipeline.py --config configs/real_gameofships.yaml
+# 4. real ship photos: download + split + synthetic data in one command
+python scripts/download_real_data.py                     # Kaggle API (~/.kaggle/kaggle.json)
+#   or: python scripts/download_real_data.py --zip archive.zip    (zip downloaded from kaggle.com)
 
-# 5. predict the class of your own ship photos
+# 5a. quick real-photo run, works on a CPU (MobileNetV3, small balanced subset)
+python scripts/run_pipeline.py --config configs/real_lite.yaml
+# 5b. full real-photo run used for the results above (ResNet-18, GPU, ~30-45 min)
+python scripts/run_pipeline.py --config configs/real_gameofships.yaml
+# 5c. human-in-the-loop: you label the photos (easiest from the dashboard Train + Label tabs)
+python scripts/run_pipeline.py --config configs/real_human.yaml
+
+# 6. predict the class of your own ship photos
 python scripts/predict.py --config configs/real_gameofships.yaml \
     --checkpoint runs/real_gos/checkpoints/active_hybrid_r4.pt --images D:/my_ship_photos
 
-# 6. open the dashboard (results on real photos + upload your own ship photo)
+# 7. open the dashboard (or double-click run_dashboard.bat)
 streamlit run dashboard.py
 ```
 
@@ -235,20 +243,22 @@ data/real/test/<class>/*.jpg     # small labelled real test set, used only for e
 sim2real/
   data/synthetic.py    procedural renderer (sim + real-proxy styles)
   data/datasets.py     image-folder datasets, cached uint8 tensors, unlabelled folders
+  data/real.py         Kaggle download, train/test split, lite subset
   data/transforms.py   batched GPU/CPU augmentations: weak, strong, domain randomisation
-  models.py            SmallResNet / torchvision ResNets, bottleneck, DANN/CDAN discriminator, GRL
+  models.py            SmallResNet / ResNets / MobileNetV3, bottleneck, DANN/CDAN discriminator, GRL
   adaptation.py        FDA, CORAL, MMD, entropy, AdaBN, EMA teacher, distribution alignment
   active.py            query strategies, k-center greedy, oracle and CSV annotators
   trainer.py           single configurable training loop (all losses)
   evaluate.py          accuracy, macro-F1, ECE, confusion matrix
   pipeline.py          staged experiment, baselines, reports, plots
   explain.py           Grad-CAM and central-energy statistic
-scripts/               generate_data, prepare_gameofships, run_pipeline, run_seeds, aggregate_seeds,
+scripts/               download_real_data, generate_data, prepare_gameofships, run_pipeline, run_seeds, aggregate_seeds,
                        predict, real_test_predictions, gradcam, visualize_features, paper figures
-dashboard.py           Streamlit dashboard (results + live prediction)
+dashboard.py           Streamlit dashboard (results, data, training, labelling, live prediction)
+run_dashboard.bat      double-click launcher for the dashboard
 results/               predictions for every real test photo, sample gallery
 paper/                 IEEE-format paper, its figures and result files
-configs/               default (CPU demo), quick (smoke test), real_gameofships (real photos), real_target_example
+configs/               quick (smoke test), real_lite (CPU), real_gameofships (GPU), real_human (you label), others
 tests/                 unit tests for every component
 ```
 

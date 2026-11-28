@@ -1,0 +1,53 @@
+# Human-in-the-loop: the model asks YOU to label the real photos it is least sure about.
+# Data:  python scripts/download_real_data.py     (creates data/real_lite and data/synthetic_gos)
+# Run:   start it on the dashboard Train tab (or run_pipeline), label on the Label tab, then press Continue.
+experiment: real_human
+output_dir: runs
+seed: 0
+device: auto            # uses the GPU if there is one, otherwise the CPU
+resume: true
+batch_size: 32
+
+data:
+  classes: [cargo, carrier, cruise, military, tanker]
+  img_size: 96
+  cache: true
+  source_train: data/synthetic_gos/sim/train
+  source_test:  data/synthetic_gos/sim/test
+  max_per_class: 300
+  target_train: data/real_lite/pool
+  target_test:  data/real_lite/test
+
+model:
+  backbone: mobilenet_v3_small
+  pretrained: true
+  bottleneck_dim: 256
+  dropout: 0.3
+
+stages:
+  source:     {steps: 300, lr: 1.0e-3, backbone_lr_mult: 0.1}
+  appearance: {steps: 300, lr: 1.0e-3, backbone_lr_mult: 0.1, dr_strength: 1.0, fda_beta: 0.03}
+  align:      {steps: 200, lr: 5.0e-4, backbone_lr_mult: 0.1, dr_strength: 1.0, fda_beta: 0.03,
+               dann_w: 0.3, cdan: true, coral_w: 1.0}
+  self_train: {steps: 300, lr: 5.0e-4, backbone_lr_mult: 0.1, dr_strength: 0.7, fda_beta: 0.03,
+               dann_w: 0.1, cdan: true, self_train_w: 1.0, threshold: 0.85, ema_decay: 0.99}
+  active:     {steps: 150, lr: 3.0e-4, backbone_lr_mult: 0.1, dr_strength: 0.7, fda_beta: 0.03,
+               dann_w: 0.1, cdan: true, self_train_w: 1.0, threshold: 0.85, ema_decay: 0.99, lab_w: 2.0}
+  fewshot:    {steps: 200, lr: 1.0e-3, backbone_lr_mult: 0.2}
+  finetune:   {steps: 200, lr: 5.0e-4, backbone_lr_mult: 0.2}
+  oracle:     {steps: 400, lr: 1.0e-3, backbone_lr_mult: 0.2}
+
+experiments: {align: true, self_train: true}
+
+active:
+  enabled: true
+  strategy: hybrid
+  compare_random: false     # one queue of questions for the human
+  rounds: 3
+  budget_per_round: 12      # 12 photos per round, 36 in total
+  annotation: csv           # questions are written to runs/real_human/annotations/
+
+baselines:
+  target_fewshot: true
+  source_finetune: true
+  target_oracle: true

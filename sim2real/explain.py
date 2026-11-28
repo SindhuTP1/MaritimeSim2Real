@@ -17,6 +17,8 @@ def last_conv_stage(model) -> nn.Module:
         return bb.layer4
     if hasattr(bb, "layers"):  # SmallResNet
         return bb.layers[-1]
+    if hasattr(bb, "features"):  # torchvision MobileNetV3
+        return bb.features[-1]
     raise ValueError("unsupported backbone for Grad-CAM")
 
 

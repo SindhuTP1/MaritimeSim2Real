@@ -10,3 +10,5 @@ torchvision>=0.16
 # optional: tests
 pytest>=7.0
 streamlit>=1.30
+# optional: download the real photos with the Kaggle API
+kaggle>=1.6

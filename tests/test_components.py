@@ -92,3 +92,35 @@ def test_gradcam_shapes_and_range():
     assert cam.min() >= 0 and cam.max() <= 1 + 1e-6
     r = center_mass_ratio(torch.ones(2, 10, 10))
     assert torch.allclose(r, torch.full((2,), 0.36), atol=1e-6)
+
+
+def test_mobilenet_backbone_and_gradcam():
+    from sim2real.explain import GradCAM
+    net = Sim2RealNet(5, "mobilenet_v3_small", pretrained=False, bottleneck_dim=16)
+    logits, f = net.train()(torch.rand(4, 3, 64, 64), return_feats=True)
+    assert logits.shape == (4, 5) and f.shape == (4, 16)
+    gc = GradCAM(net)
+    cam, _ = gc(torch.rand(2, 3, 64, 64))
+    gc.remove()
+    assert cam.shape == (2, 64, 64)
+
+
+def test_real_data_prepare_and_lite(tmp_path):
+    import csv as _csv
+    from PIL import Image
+    from sim2real.data import real
+    root = tmp_path / "gos"
+    (root / "images").mkdir(parents=True)
+    with open(root / "train.csv", "w", newline="") as f:
+        w = _csv.writer(f)
+        w.writerow(["image", "category"])
+        for i in range(40):
+            name = f"{i}.jpg"
+            Image.new("RGB", (8, 8)).save(root / "images" / name)
+            w.writerow([name, i % 5 + 1])
+    assert real.find_root(str(tmp_path)) == str(root)
+    c = real.prepare(str(root), str(tmp_path / "real"))
+    assert sum(v["pool"] + v["test"] for v in c.values()) == 40
+    lite = real.make_lite(str(tmp_path / "real"), str(tmp_path / "lite"), 3, 1)
+    assert all(v == {"pool": 3, "test": 1} for v in lite.values())
+    assert real.counts(str(tmp_path / "lite"))["test"]["cargo"] == 1

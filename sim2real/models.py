@@ -53,6 +53,12 @@ def build_backbone(name: str, pretrained: bool):
         net.fc = nn.Identity()
         net.out_dim = dim
         return net
+    if name in ("mobilenet_v3_small", "mobilenet_v3_large"):  # light backbones: practical on a CPU
+        import torchvision
+        net = getattr(torchvision.models, name)(weights="DEFAULT" if pretrained else None)
+        net.out_dim = net.classifier[0].in_features
+        net.classifier = nn.Identity()
+        return net
     raise ValueError(f"unknown backbone {name}")
 
 
