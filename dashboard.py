@@ -21,7 +21,9 @@ from sim2real.models import Sim2RealNet
 ROOT = os.path.dirname(os.path.abspath(__file__))
 P = lambda *a: os.path.join(ROOT, *a)  # noqa: E731
 CONFIG = P("configs", "real_gameofships.yaml")
-CHECKPOINT = P("runs", "real_gos_s0", "checkpoints", "active_hybrid_r4.pt")
+CANDIDATES = [P("runs", "real_gos_s0", "checkpoints", "active_hybrid_r4.pt"),  # scripts/run_seeds.py
+              P("runs", "real_gos", "checkpoints", "active_hybrid_r4.pt")]     # scripts/run_pipeline.py
+CHECKPOINT = next((c for c in CANDIDATES if os.path.exists(c)), CANDIDATES[0])
 
 st.set_page_config(page_title="Ship Classifier: Sim-to-Real", page_icon="🚢", layout="wide")
 
@@ -167,7 +169,7 @@ with tabs[3]:
     net, classes, size = load_model()
     if net is None:
         st.warning(f"Trained model not found at {os.path.relpath(CHECKPOINT, ROOT)}. Train it first with "
-                   "`python scripts/run_seeds.py --config configs/real_gameofships.yaml --seeds 0`.")
+                   "`python scripts/run_pipeline.py --config configs/real_gameofships.yaml`.")
     else:
         files = st.file_uploader("JPG or PNG photos of ships", type=["jpg", "jpeg", "png"], accept_multiple_files=True)
         for f in files or []:

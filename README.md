@@ -11,6 +11,41 @@ The project is a complete, runnable deep-learning pipeline (PyTorch):
 3. **active learning** that spends a small annotation budget on the most informative real images;
 4. a benchmark harness with ablations, label-efficiency baselines, calibration and t-SNE diagnostics.
 
+## Results on real ship photos
+
+Tested on **1,563 real photographs** (Game of Ships dataset) that the model never saw during training.
+Mean ± std over 3 training runs.
+
+| Method | Real labels used | Accuracy on real photos |
+|---|---:|---:|
+| Trained on synthetic pictures only | 0 | 42.2 ± 1.5 % |
+| **Our method (domain adaptation + self-training)** | **0** | **67.7 ± 0.4 %** |
+| Trained on real photos only | 100 | 62.9 ± 2.3 % |
+| Synthetic pre-training + fine-tuning | 100 | 67.2 ± 1.6 % |
+| **Our method + active learning** | **100** | **75.8 ± 1.5 %** |
+| Trained on all real labels (upper limit) | 4,689 | 90.2 ± 0.4 % |
+
+With only 100 labelled real photos (about 2% of the pool), the model closes 70% of the gap between
+synthetic-only training and full supervision. Grad-CAM showed that the synthetic "carrier" class was drawn as an
+aircraft carrier while the real class means car carriers; fixing the drawings added about 10 points.
+
+![Accuracy vs labels](paper/figures/fig_label_efficiency.png)
+
+## Dashboard
+
+`streamlit run dashboard.py` opens a local web page (http://localhost:8501) with five tabs:
+
+| Tab | What it shows |
+|---|---|
+| Overview | Why the results are real-world, the 4 steps, synthetic vs real ships |
+| Results | Accuracy chart, all methods, accuracy per ship type |
+| Real photo test | Real test photos with the model's answers, and a filterable table of all 1,563 predictions |
+| Try your own photo | Upload a ship photo: predicted type, confidence and a Grad-CAM heatmap |
+| Explainability | Grad-CAM across training stages and a t-SNE feature plot |
+
+The results tabs work straight after cloning. "Try your own photo" needs a trained model (step 4 below),
+because model files are too large for GitHub.
+
 ## How to run (simple steps)
 
 ```bash
@@ -207,8 +242,13 @@ sim2real/
   trainer.py           single configurable training loop (all losses)
   evaluate.py          accuracy, macro-F1, ECE, confusion matrix
   pipeline.py          staged experiment, baselines, reports, plots
-scripts/               generate_data, run_pipeline, predict, visualize_features
-configs/               default (CPU demo), quick (smoke test), real_target_example (GPU, real data)
+  explain.py           Grad-CAM and central-energy statistic
+scripts/               generate_data, prepare_gameofships, run_pipeline, run_seeds, aggregate_seeds,
+                       predict, real_test_predictions, gradcam, visualize_features, paper figures
+dashboard.py           Streamlit dashboard (results + live prediction)
+results/               predictions for every real test photo, sample gallery
+paper/                 IEEE-format paper, its figures and result files
+configs/               default (CPU demo), quick (smoke test), real_gameofships (real photos), real_target_example
 tests/                 unit tests for every component
 ```
 
