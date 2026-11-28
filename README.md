@@ -35,6 +35,9 @@ python scripts/run_pipeline.py --config configs/real_gameofships.yaml
 # 5. predict the class of your own ship photos
 python scripts/predict.py --config configs/real_gameofships.yaml \
     --checkpoint runs/real_gos/checkpoints/active_hybrid_r4.pt --images D:/my_ship_photos
+
+# 6. open the dashboard (results on real photos + upload your own ship photo)
+streamlit run dashboard.py
 ```
 
 Results appear in `runs/<experiment>/summary.md` and `results.png`. If a run stops, run the same command again

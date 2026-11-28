@@ -57,7 +57,7 @@ if __name__ == "__main__":
         for c, name in enumerate(classes):
             ax.scatter(*z[:ns][ys == c].T, s=8, marker="o", color=cmap(c), alpha=0.5, label=name)
             ax.scatter(*z[ns:][yt == c].T, s=14, marker="x", color=cmap(c), alpha=0.8)
-        ax.set_title(f"{st}  (o synthetic, x real)")
+        ax.set_title({"source_only": "Synthetic only", "dr_fda_align": "+ CDAN + CORAL", "uda_full": "+ Self-training"}.get(st, st) + "  (o synthetic, x real)", fontsize=11)
         ax.set_xticks([])
         ax.set_yticks([])
     axes[0][0].legend(fontsize=7, loc="best")
